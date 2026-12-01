@@ -210,6 +210,14 @@ cmd_setup() {
   info "Then run ${BOLD}./sonyftp start${RST}"
 }
 
+cmd_cert() {
+  need
+  make_server_cert
+  info "Camera file: ${BOLD}certs/cacert.pem${RST} ${DIM}(copy to the card root, slot 1, and import as root certificate)${RST}"
+  hint "The root CA is unchanged, so skip this if the camera already has it"
+  if running; then info "Restart to apply: ./sonyftp stop && ./sonyftp start"; fi
+}
+
 # Kill session processes of this instance too: a camera session that is still
 # connected survives the listener and keeps the port bound.
 kill_sessions() {
@@ -341,7 +349,7 @@ case "${1:-}" in
   status) cmd_status ;;
   log)    cmd_log ;;
   passwd) need; set_password; if running; then info "Restart to apply: ./sonyftp stop && ./sonyftp start"; fi ;;
-  cert)   need; make_server_cert; if running; then info "Restart to apply: ./sonyftp stop && ./sonyftp start"; fi ;;
+  cert)   cmd_cert ;;
   test)   cmd_test ;;
   *)      usage; [[ "${1:-}" =~ ^(-h|--help|help)$ ]] || exit 1 ;;
 esac
